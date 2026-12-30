@@ -1,0 +1,690 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PHOTOISM · 박진영 인생4컷</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #071326;
+      --panel: #0f213d;
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #f3f7ff;
+      --muted: #9eb3d1;
+      --accent: #67b8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top, #132c52, var(--bg) 68%);
+      color: var(--text);
+      padding: 14px;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 가로 4:3 포토이즘 비율 카메라 스테이지 */
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #040a14;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-top: 12px;
+    }
+
+    /* iOS Safari / 카톡 인앱 브라우저 기본 대형 재생 아이콘 방지 */
+    video {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    video.active {
+      display: block;
+    }
+
+    video.mirror {
+      transform: scaleX(-1);
+    }
+
+    canvas#overlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 3;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    button,
+    label.btn {
+      flex: 1 1 auto;
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #19345e;
+      color: #ffffff;
+      padding: 11px 10px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active,
+    label.btn:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #051224;
+      border-color: transparent;
+    }
+
+    button.active-cut {
+      outline: 2px solid var(--accent);
+      background: #264d88;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .slider-label {
+      font-size: 12px;
+      color: var(--muted);
+      width: 100%;
+      display: block;
+    }
+
+    .slider-label input[type="range"] {
+      width: 100%;
+      margin-top: 6px;
+      accent-color: var(--accent);
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #ffd670;
+      min-height: 18px;
+      line-height: 1.45;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 214, 112, 0.22);
+    }
+
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slot {
+      aspect-ratio: 4 / 3;
+      background: #071224;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .slot.active-slot {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    canvas#resultCanvas {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #071224;
+      display: block;
+      border: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 촬영 및 컨트롤 카드 -->
+    <div class="card">
+      <h1 class="text-lg font-bold tracking-tight">PHOTOISM · 박진영 인생4컷</h1>
+      <p class="text-xs text-slate-300 mt-0.5">가로 4:3 포토이즘 비율 · 오른쪽에 서서 포즈를 맞춰보세요</p>
+
+      <!-- 실시간 카메라 + 포즈 오버레이 스테이지 (4:3) -->
+      <div class="stage">
+        <div class="badge" id="cutBadge">1 / 4 컷</div>
+        <video id="video" class="mirror" autoplay playsinline webkit-playsinline muted></video>
+        <canvas id="overlayCanvas" width="860" height="645"></canvas>
+      </div>
+
+      <!-- 1~4컷 선택 탭 -->
+      <div class="flex flex-wrap gap-2 mt-2.5" id="cutTabs">
+        <button type="button" data-cut="0" class="active-cut">1컷</button>
+        <button type="button" data-cut="1">2컷</button>
+        <button type="button" data-cut="2">3컷</button>
+        <button type="button" data-cut="3">4컷</button>
+      </div>
+
+      <!-- 카메라 조작 버튼 -->
+      <div class="flex flex-wrap gap-2 mt-2">
+        <button id="btnStart" class="primary" type="button">카메라 켜기</button>
+        <button id="btnShot" type="button" disabled>이 컷 찍기</button>
+        <button id="btnFlip" type="button">좌우반전</button>
+      </div>
+
+      <!-- 사진/포즈 파일 업로드 버튼 -->
+      <div class="flex flex-wrap gap-2 mt-2">
+        <label class="btn" for="filePhoto">
+          내 사진 넣기
+          <input id="filePhoto" type="file" accept="image/*" capture="user" />
+        </label>
+        <label class="btn" for="fileCutOverlay">
+          현재 컷 포즈 교체
+          <input id="fileCutOverlay" type="file" accept="image/*" />
+        </label>
+      </div>
+
+      <!-- 포즈 가이드 미세 조정 슬라이더 -->
+      <div class="grid gap-2 mt-3">
+        <label class="slider-label">
+          포즈 가이드 투명도: <span id="opVal" class="text-white font-semibold">85%</span>
+          <input id="opRange" type="range" min="0" max="100" value="85" />
+        </label>
+        <label class="slider-label">
+          포즈 크기: <span id="scaleVal" class="text-white font-semibold">105%</span>
+          <input id="scaleRange" type="range" min="60" max="150" value="105" />
+        </label>
+        <label class="slider-label">
+          세로 위치 미세 조정: <span id="offsetYVal" class="text-white font-semibold">0px</span>
+          <input id="offsetYRange" type="range" min="-150" max="150" value="0" />
+        </label>
+      </div>
+
+      <!-- 상태 표시줄 -->
+      <div class="status" id="status">버튼을 눌러 시작하세요. (iOS는 Safari 권장)</div>
+
+      <!-- 4컷 썸네일 슬롯 -->
+      <div class="thumbs" id="thumbs">
+        <div class="slot active-slot" data-slot="0">1컷</div>
+        <div class="slot" data-slot="1">2컷</div>
+        <div class="slot" data-slot="2">3컷</div>
+        <div class="slot" data-slot="3">4컷</div>
+      </div>
+    </div>
+
+    <!-- 최종 4컷 합성 결과 카드 -->
+    <div class="card">
+      <canvas id="resultCanvas" width="960" height="2960"></canvas>
+      <div class="flex flex-wrap gap-2 mt-2.5">
+        <button id="btnMake" class="primary" type="button">4컷 완성하기</button>
+        <button id="btnSave" type="button" disabled>PNG 저장</button>
+        <button id="btnReset" type="button">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CUT_FILES = ['./cut1.png', './cut2.png', './cut3.png', './cut4.png'];
+
+      // DOM 참조
+      const video = document.getElementById('video');
+      const overlayCanvas = document.getElementById('overlayCanvas');
+      const octx = overlayCanvas.getContext('2d');
+      const resultCanvas = document.getElementById('resultCanvas');
+      const rctx = resultCanvas.getContext('2d');
+      const statusEl = document.getElementById('status');
+      const cutBadge = document.getElementById('cutBadge');
+      const thumbsEl = document.getElementById('thumbs');
+      const cutTabs = Array.from(document.querySelectorAll('#cutTabs button'));
+
+      const btnStart = document.getElementById('btnStart');
+      const btnShot = document.getElementById('btnShot');
+      const btnFlip = document.getElementById('btnFlip');
+      const btnMake = document.getElementById('btnMake');
+      const btnSave = document.getElementById('btnSave');
+      const btnReset = document.getElementById('btnReset');
+      const filePhoto = document.getElementById('filePhoto');
+      const fileCutOverlay = document.getElementById('fileCutOverlay');
+
+      const opRange = document.getElementById('opRange');
+      const opVal = document.getElementById('opVal');
+      const scaleRange = document.getElementById('scaleRange');
+      const scaleVal = document.getElementById('scaleVal');
+      const offsetYRange = document.getElementById('offsetYRange');
+      const offsetYVal = document.getElementById('offsetYVal');
+
+      // 앱 상태
+      let stream = null;
+      let mirror = true;
+      let currentIdx = 0;
+      let opacity = 0.85;
+      let poseScale = 1.05;
+      let poseOffsetY = 0; // px 단위 (-150 ~ 150)
+      let shots = [null, null, null, null];
+      let overlays = [null, null, null, null]; // 투명화 처리된 오프스크린 캔버스 저장
+
+      function setStatus(msg) {
+        statusEl.textContent = msg;
+      }
+
+      /**
+       * 검정 배경 또는 흰색 배경을 자동으로 감지해 투명화한 오프스크린 캔버스를 반환합니다.
+       * CORS 오류 등으로 getImageData가 차단되면 원본이 그려진 캔버스를 안전하게 반환합니다.
+       */
+      function removeBgToCanvas(img) {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        try {
+          const data = ctx.getImageData(0, 0, c.width, c.height);
+          const px = data.data;
+          const cornerAvg = (px[0] + px[1] + px[2]) / 3;
+          const cornerDark = cornerAvg < 40;
+
+          for (let i = 0; i < px.length; i += 4) {
+            const r = px[i], g = px[i + 1], b = px[i + 2];
+            if (cornerDark) {
+              if (r < 28 && g < 28 && b < 28) px[i + 3] = 0;
+            } else {
+              if (r > 235 && g > 235 && b > 235) px[i + 3] = 0;
+            }
+          }
+          ctx.putImageData(data, 0, 0);
+        } catch (e) {
+          // CORS 등으로 픽셀 읽기가 막혀도 원본 캔버스 그대로 반환
+        }
+        return c;
+      }
+
+      /**
+       * 지정한 4:3 사각형 영역 내부에 포즈 오버레이를 좌하단/중앙 기준으로 꽉 차게 그립니다.
+       */
+      function drawOverlayInRect(ctx, ov, x, y, w, h, alpha) {
+        if (!ov) return;
+        const coverScale = Math.max(w / ov.width, h / ov.height);
+        const s = coverScale * poseScale;
+        const dw = ov.width * s;
+        const dh = ov.height * s;
+        const dx = x + (w - dw) * 0.15;
+        const dy = y + h - dh + poseOffsetY;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(ov, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      function renderOverlay() {
+        octx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        const ov = overlays[currentIdx];
+        if (!ov) return;
+        drawOverlayInRect(octx, ov, 0, 0, overlayCanvas.width, overlayCanvas.height, opacity);
+      }
+
+      function setCut(idx) {
+        currentIdx = idx;
+        cutTabs.forEach((b, i) => b.classList.toggle('active-cut', i === idx));
+        Array.from(thumbsEl.children).forEach((s, i) => s.classList.toggle('active-slot', i === idx));
+        cutBadge.textContent = `${idx + 1} / 4 컷`;
+        renderOverlay();
+      }
+
+      function renderThumbs() {
+        const slots = thumbsEl.children;
+        for (let i = 0; i < 4; i++) {
+          slots[i].innerHTML = shots[i]
+            ? `<img src="${shots[i]}" alt="${i + 1}컷" />`
+            : `${i + 1}컷`;
+        }
+      }
+
+      function loadAllOverlays() {
+        let loaded = 0;
+        let failed = 0;
+        CUT_FILES.forEach((src, idx) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              overlays[idx] = removeBgToCanvas(img);
+              loaded++;
+              if (idx === currentIdx) renderOverlay();
+              setStatus(`포즈 가이드 ${loaded}/4장 준비 완료`);
+            } catch (e) {
+              failed++;
+              setStatus(`${src} 배경 처리 중 오류: ${e.message}`);
+            }
+          };
+          img.onerror = () => {
+            failed++;
+            if (loaded === 0 && failed === CUT_FILES.length) {
+              setStatus('기본 포즈 파일(cut1~cut4.png)이 없어요. [현재 컷 포즈 교체]로 직접 넣어주세요.');
+            } else if (idx === currentIdx) {
+              setStatus(`${src}가 없어요. [현재 컷 포즈 교체]로 직접 넣거나 파일명을 확인하세요.`);
+            }
+          };
+          img.src = src + '?t=' + Date.now();
+        });
+      }
+
+      // 1) 이벤트 리스너 먼저 등록 (외부 이미지 실패 시에도 버튼 항상 동작)
+      cutTabs.forEach((btn, i) => {
+        btn.addEventListener('click', () => setCut(i));
+      });
+
+      Array.from(thumbsEl.children).forEach((slot, i) => {
+        slot.addEventListener('click', () => setCut(i));
+      });
+
+      btnStart.addEventListener('click', async () => {
+        setStatus('카메라 권한 요청 중...');
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setStatus('이 브라우저는 카메라를 막고 있어요. Safari로 열거나 [내 사진 넣기]를 쓰세요.');
+            return;
+          }
+          if (stream) {
+            stream.getTracks().forEach((t) => t.stop());
+          }
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user' },
+            audio: false
+          });
+          video.srcObject = stream;
+          await video.play();
+          video.classList.add('active');
+          btnShot.disabled = false;
+          setStatus(`${currentIdx + 1}컷 구도를 맞추고 [이 컷 찍기]를 누르세요.`);
+        } catch (err) {
+          setStatus('카메라 오류: ' + (err && err.message ? err.message : '권한을 확인해 주세요. [내 사진 넣기]도 가능해요.'));
+        }
+      });
+
+      btnFlip.addEventListener('click', () => {
+        mirror = !mirror;
+        video.classList.toggle('mirror', mirror);
+        setStatus(mirror ? '카메라 좌우반전 켜짐' : '카메라 좌우반전 꺼짐');
+      });
+
+      btnShot.addEventListener('click', () => {
+        try {
+          if (!video.videoWidth || !video.videoHeight) {
+            setStatus('영상 준비 전입니다. 잠시 후 다시 눌러주세요.');
+            return;
+          }
+          const c = document.createElement('canvas');
+          c.width = video.videoWidth;
+          c.height = video.videoHeight;
+          const ctx = c.getContext('2d');
+          if (mirror) {
+            ctx.translate(c.width, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(video, 0, 0, c.width, c.height);
+          shots[currentIdx] = c.toDataURL('image/jpeg', 0.92);
+          renderThumbs();
+
+          const capturedCut = currentIdx + 1;
+          if (currentIdx < 3) {
+            setCut(currentIdx + 1);
+            setStatus(`${capturedCut}컷 저장 완료! 다음은 ${currentIdx + 1}컷입니다.`);
+          } else {
+            setStatus('4컷 모두 촬영 완료! 아래 [4컷 완성하기]를 눌러주세요.');
+          }
+        } catch (e) {
+          setStatus('촬영 중 오류: ' + e.message);
+        }
+      });
+
+      filePhoto.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          shots[currentIdx] = reader.result;
+          renderThumbs();
+          const savedCut = currentIdx + 1;
+          if (currentIdx < 3) {
+            setCut(currentIdx + 1);
+            setStatus(`${savedCut}컷에 사진을 넣었어요! 다음은 ${currentIdx + 1}컷입니다.`);
+          } else {
+            setStatus('4컷에 사진을 넣었어요! [4컷 완성하기]를 눌러주세요.');
+          }
+        };
+        reader.onerror = () => setStatus('사진을 읽는 중 오류가 발생했어요.');
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      fileCutOverlay.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            overlays[currentIdx] = removeBgToCanvas(img);
+            renderOverlay();
+            setStatus(`${currentIdx + 1}컷 포즈를 교체하고 배경을 투명화했어요.`);
+          } catch (err) {
+            setStatus('포즈 처리 오류: ' + err.message);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          setStatus('포즈 이미지를 불러오지 못했어요.');
+        };
+        img.src = url;
+        e.target.value = '';
+      });
+
+      opRange.addEventListener('input', () => {
+        const v = Number(opRange.value);
+        opacity = v / 100;
+        opVal.textContent = v + '%';
+        renderOverlay();
+      });
+
+      scaleRange.addEventListener('input', () => {
+        const v = Number(scaleRange.value);
+        poseScale = v / 100;
+        scaleVal.textContent = v + '%';
+        renderOverlay();
+      });
+
+      offsetYRange.addEventListener('input', () => {
+        const v = Number(offsetYRange.value);
+        poseOffsetY = v;
+        offsetYVal.textContent = (v > 0 ? '+' : '') + v + 'px';
+        renderOverlay();
+      });
+
+      btnMake.addEventListener('click', () => {
+        try {
+          // 포토이즘 다크 네이비 배경 (960 x 2960)
+          const grad = rctx.createLinearGradient(0, 0, 0, resultCanvas.height);
+          grad.addColorStop(0, '#0b1e3b');
+          grad.addColorStop(1, '#050d1a');
+          rctx.fillStyle = grad;
+          rctx.fillRect(0, 0, resultCanvas.width, resultCanvas.height);
+
+          // 상단 헤더
+          rctx.fillStyle = '#ffffff';
+          rctx.font = 'bold 46px -apple-system, BlinkMacSystemFont, sans-serif';
+          rctx.textAlign = 'center';
+          rctx.fillText('PHOTOISM', resultCanvas.width / 2, 92);
+
+          // 가로 4:3 슬롯 (패딩 50px, 각 컷 860 x 645px)
+          const padX = 50;
+          const topY = 140;
+          const gap = 30;
+          const boxW = 860;
+          const boxH = 645;
+
+          const finishDraw = () => {
+            rctx.fillStyle = '#ffffff';
+            rctx.font = 'bold 42px -apple-system, BlinkMacSystemFont, sans-serif';
+            rctx.textAlign = 'left';
+            rctx.fillText('박진영', padX, resultCanvas.height - 92);
+            rctx.font = '28px -apple-system, BlinkMacSystemFont, sans-serif';
+            rctx.fillStyle = '#a8c2e6';
+            rctx.fillText('Park Jinyoung', padX, resultCanvas.height - 48);
+
+            btnSave.disabled = false;
+            setStatus('4컷 완성! [PNG 저장]을 눌러 다운로드하세요.');
+          };
+
+          let pending = 0;
+
+          for (let i = 0; i < 4; i++) {
+            const y = topY + i * (boxH + gap);
+            rctx.fillStyle = '#112545';
+            rctx.fillRect(padX, y, boxW, boxH);
+
+            const drawOverlayOnBox = () => {
+              drawOverlayInRect(rctx, overlays[i], padX, y, boxW, boxH, 1.0);
+            };
+
+            if (shots[i]) {
+              pending++;
+              const img = new Image();
+              img.onload = () => {
+                const imgRatio = img.width / img.height;
+                const boxRatio = boxW / boxH;
+                let sx = 0, sy = 0, sw = img.width, sh = img.height;
+                if (imgRatio > boxRatio) {
+                  sw = img.height * boxRatio;
+                  sx = (img.width - sw) / 2;
+                } else {
+                  sh = img.width / boxRatio;
+                  sy = (img.height - sh) / 2;
+                }
+                rctx.drawImage(img, sx, sy, sw, sh, padX, y, boxW, boxH);
+                drawOverlayOnBox();
+                pending--;
+                if (pending === 0) finishDraw();
+              };
+              img.onerror = () => {
+                drawOverlayOnBox();
+                pending--;
+                if (pending === 0) finishDraw();
+              };
+              img.src = shots[i];
+            } else {
+              drawOverlayOnBox();
+            }
+          }
+
+          if (pending === 0) {
+            finishDraw();
+          }
+        } catch (e) {
+          setStatus('합성 오류: ' + e.message);
+        }
+      });
+
+      btnSave.addEventListener('click', () => {
+        try {
+          const a = document.createElement('a');
+          a.download = 'jinyoung-photoism-4cut.png';
+          a.href = resultCanvas.toDataURL('image/png');
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setStatus('PNG 저장을 시작했어요!');
+        } catch (e) {
+          setStatus('저장 오류: 결과 이미지를 길게 눌러 저장해 주세요.');
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        shots = [null, null, null, null];
+        renderThumbs();
+        rctx.clearRect(0, 0, resultCanvas.width, resultCanvas.height);
+        btnSave.disabled = true;
+        setCut(0);
+        setStatus('초기화 완료. 1컷부터 다시 시작하세요.');
+      });
+
+      // 2) 초기 렌더 및 오버레이 자동 로드
+      renderThumbs();
+      setCut(0);
+      loadAllOverlays();
+    })();
+  </script>
+</body>
+</html>
+```
