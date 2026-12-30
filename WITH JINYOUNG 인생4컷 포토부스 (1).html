@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WITH JINYOUNG 💚 인생4컷 포토부스</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Tone.js for shutter sound effect -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ahgase: '#2EE59D',
+            ahgaseDark: '#16A870',
+            ahgaseSoft: '#E6FBF3',
+            jinyoungNavy: '#1E2A4A',
+            romanticPink: '#FADADD',
+            cream: '#F8FAF9',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Gowun Batang"', 'serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(30, 42, 74, 0.14)',
+            strip: '0 22px 50px -15px rgba(30, 42, 74, 0.28)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F4F9F7;
+      color: #1E2A4A;
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .dot-bg {
+      background-image: radial-gradient(rgba(46, 229, 157, 0.16) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    /* Filter preview styles */
+    .filter-none { filter: none; }
+    .filter-soft { filter: brightness(1.12) contrast(0.92) saturate(1.08); }
+    .filter-bw { filter: grayscale(100%) contrast(1.1); }
+    .filter-warm { filter: sepia(22%) saturate(1.18) brightness(1.04) contrast(0.98); }
+    .filter-cool { filter: saturate(1.05) contrast(1.04) hue-rotate(-8deg) brightness(1.04); }
+
+    /* Camera flash animation */
+    @keyframes flashAnim {
+      0% { opacity: 0; }
+      15% { opacity: 0.96; }
+      100% { opacity: 0; }
+    }
+    .flash-active {
+      animation: flashAnim 0.42s ease-out forwards;
+    }
+
+    /* Countdown pop */
+    @keyframes popAnim {
+      0% { transform: scale(0.55); opacity: 0; }
+      35% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .countdown-pop {
+      animation: popAnim 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Styled range slider */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #D9EAE3;
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #16A870;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(22, 168, 112, 0.4);
+      cursor: pointer;
+    }
+
+    /* Strip slot aspect */
+    .slot-aspect {
+      aspect-ratio: 4 / 3;
+    }
+  </style>
+</head>
+<body class="dot-bg min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="w-full sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-ahgase/20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-ahgaseSoft border border-ahgase/40 flex items-center justify-center text-lg shadow-sm">
+          💚
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-jinyoungNavy leading-none flex items-center gap-1.5">
+            <span>WITH JINYOUNG</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-ahgase/20 text-ahgaseDark">4CUT</span>
+          </h1>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            100% 브라우저 로컬 합성 · 실시간 구도 포토부스
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="resetAllBtn"
+        type="button"
+        class="text-xs sm:text-sm px-3 py-1.5 rounded-full bg-cream border border-slate-200 text-slate-600 hover:bg-slate-100 transition flex items-center gap-1"
+      >
+        <span>↻</span>
+        <span>초기화</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-5 sm:py-7">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
+
+      <!-- LEFT COLUMN: Live Camera Studio & Overlay Controls -->
+      <section class="lg:col-span-7 flex flex-col gap-4">
+
+        <!-- Live Camera Studio Card -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-ahgase/20">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <h2 class="text-sm sm:text-base font-bold text-jinyoungNavy">실시간 촬영 스튜디오</h2>
+              <span id="activeSlotBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-ahgaseSoft text-ahgaseDark">
+                1번 컷 촬영 준비
+              </span>
+            </div>
+            <span id="camStatusText" class="text-[11px] text-slate-400">카메라 대기 중</span>
+          </div>
+
+          <!-- Camera Viewport (4:3) -->
+          <div
+            id="cameraViewport"
+            class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-jinyoungNavy select-none shadow-inner"
+          >
+            <!-- Video Feed -->
+            <video
+              id="liveVideo"
+              autoplay
+              playsinline
+              muted
+              class="w-full h-full object-cover hidden"
+            ></video>
+
+            <!-- Live Overlay Layer (Behind or Front via z-index) -->
+            <div
+              id="liveOverlayContainer"
+              class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden z-20"
+            >
+              <!-- Custom uploaded overlay image or SVG pose guide silhouette -->
+              <img
+                id="liveOverlayImg"
+                class="hidden max-w-none pointer-events-none select-none"
+                alt="박진영 오버레이"
+              />
+              <div
+                id="liveOverlaySvg"
+                class="w-full h-full flex items-center justify-center pointer-events-none select-none"
+              ></div>
+            </div>
+
+            <!-- Subtle Studio Framing Guide Lines -->
+            <div class="absolute inset-0 pointer-events-none z-10 border border-white/15 grid grid-cols-3 grid-rows-3">
+              <div class="border-r border-b border-white/10"></div>
+              <div class="border-r border-b border-white/10"></div>
+              <div class="border-b border-white/10"></div>
+              <div class="border-r border-b border-white/10"></div>
+              <div class="border-r border-b border-white/10"></div>
+              <div class="border-b border-white/10"></div>
+              <div class="border-r border-white/10"></div>
+              <div class="border-r border-white/10"></div>
+              <div></div>
+            </div>
+
+            <!-- Camera Off / Permission Fallback Overlay -->
+            <div
+              id="cameraPlaceholder"
+              class="absolute inset-0 z-30 flex flex-col items-center justify-center text-center p-5 bg-gradient-to-br from-jinyoungNavy/95 to-slate-900/95 text-white"
+            >
+              <div class="w-14 h-14 rounded-2xl bg-ahgase/20 border border-ahgase/40 flex items-center justify-center text-3xl mb-3">
+                📸
+              </div>
+              <p id="placeholderTitle" class="font-bold text-sm sm:text-base mb-1">
+                실시간 카메라를 켜고 진영이와 구도를 잡아보세요
+              </p>
+              <p id="placeholderSub" class="text-xs text-slate-300 max-w-xs mb-4 leading-relaxed">
+                브라우저 안에서만 처리되어 사진이 어디에도 저장되지 않습니다.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  id="startCamHeroBtn"
+                  type="button"
+                  class="px-5 py-2.5 rounded-full bg-ahgase hover:bg-ahgaseDark text-jinyoungNavy hover:text-white font-bold text-xs sm:text-sm transition shadow-md active:scale-95"
+                >
+                  카메라 시작하기
+                </button>
+                <button
+                  id="galleryFallbackBtn"
+                  type="button"
+                  class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-xs sm:text-sm transition"
+                >
+                  갤러리에서 사진 올리기
+                </button>
+              </div>
+            </div>
+
+            <!-- Countdown Overlay -->
+            <div
+              id="countdownOverlay"
+              class="absolute inset-0 z-40 flex items-center justify-center pointer-events-none hidden bg-black/20"
+            >
+              <span
+                id="countdownNumber"
+                class="text-7xl sm:text-8xl font-black text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)]"
+              >
+                3
+              </span>
+            </div>
+
+            <!-- Flash Overlay -->
+            <div
+              id="flashOverlay"
+              class="absolute inset-0 z-50 bg-white pointer-events-none opacity-0"
+            ></div>
+          </div>
+
+          <!-- Camera Control Bar -->
+          <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button
+              id="toggleCameraBtn"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-cream hover:bg-ahgaseSoft border border-slate-200 text-xs sm:text-sm font-medium text-jinyoungNavy transition flex items-center justify-center gap-1.5"
+            >
+              <span>🎥</span>
+              <span id="toggleCameraText">카메라 켜기</span>
+            </button>
+
+            <button
+              id="switchFacingBtn"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-cream hover:bg-ahgaseSoft border border-slate-200 text-xs sm:text-sm font-medium text-jinyoungNavy transition flex items-center justify-center gap-1.5"
+            >
+              <span>🔄</span>
+              <span>전/후면 전환</span>
+            </button>
+
+            <button
+              id="mirrorToggleBtn"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-ahgaseSoft border border-ahgase/50 text-xs sm:text-sm font-bold text-ahgaseDark transition flex items-center justify-center gap-1.5"
+            >
+              <span>↔️</span>
+              <span id="mirrorText">좌우반전 ON</span>
+            </button>
+
+            <button
+              id="timerToggleBtn"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-ahgaseSoft border border-ahgase/50 text-xs sm:text-sm font-bold text-ahgaseDark transition flex items-center justify-center gap-1.5"
+            >
+              <span>⏱️</span>
+              <span id="timerText">3초 타이머</span>
+            </button>
+          </div>
+
+          <!-- Big Shutter Button Row -->
+          <div class="mt-3 flex items-center gap-2.5">
+            <button
+              id="shutterBtn"
+              type="button"
+              class="flex-1 py-3.5 rounded-2xl bg-jinyoungNavy hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-soft transition flex items-center justify-center gap-2"
+            >
+              <span class="w-3.5 h-3.5 rounded-full bg-ahgase inline-block"></span>
+              <span id="shutterBtnLabel">촬영하기 (1번 컷)</span>
+            </button>
+
+            <button
+              id="uploadSlotBtn"
+              type="button"
+              class="px-4 py-3.5 rounded-2xl bg-cream hover:bg-slate-100 border border-slate-200 text-jinyoungNavy text-xs sm:text-sm font-bold transition whitespace-nowrap"
+            >
+              🖼️ 사진 불러오기
+            </button>
+          </div>
+        </div>
+
+        <!-- Jinyoung / Partner Cutout Overlay Controller -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-ahgase/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-jinyoungNavy flex items-center gap-1.5">
+                <span>💚</span>
+                <span>진영이 오버레이 & 포토이즘 4컷 자동 누끼</span>
+              </h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                포토이즘 포스터 이미지를 올리면 4컷을 자동 분할하고 흰 배경을 투명하게 만들어 컷마다 자동 적용해요.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="uploadPhotoismBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-jinyoungNavy hover:bg-slate-800 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5"
+              >
+                <span>✨</span>
+                <span>포토이즘 프레임 이미지 불러오기</span>
+              </button>
+
+              <button
+                id="uploadOverlayBtn"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-ahgase hover:bg-ahgaseDark text-jinyoungNavy hover:text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5"
+              >
+                <span>➕</span>
+                <span>단일 사진 넣기</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Auto-Split & White Background Removal (Chroma Key) Panel -->
+          <div id="photoismExtractorPanel" class="hidden mb-4 p-3.5 rounded-2xl bg-slate-900 text-white border border-slate-700/80 shadow-inner">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-ahgase text-jinyoungNavy">4컷 자동 분할</span>
+                <span class="text-xs font-bold text-slate-100">흰 배경 투명화(누끼) 완료</span>
+              </div>
+              <button
+                id="clearPhotoismBtn"
+                type="button"
+                class="text-[11px] text-slate-400 hover:text-white underline"
+              >
+                분할 컷 해제
+              </button>
+            </div>
+
+            <!-- 4 Extracted Cut Thumbnails -->
+            <div class="grid grid-cols-4 gap-2 mb-3">
+              <div data-cut="0" class="cut-thumb relative rounded-xl overflow-hidden bg-slate-700/60 border-2 border-ahgase aspect-[4/3] cursor-pointer flex items-center justify-center">
+                <img id="cutThumb0" class="w-full h-full object-contain" alt="1번 컷 누끼" />
+                <span class="absolute bottom-0.5 left-1 text-[9px] font-bold bg-black/60 px-1 rounded text-white">1. 손올림</span>
+              </div>
+              <div data-cut="1" class="cut-thumb relative rounded-xl overflow-hidden bg-slate-700/60 border border-slate-600 aspect-[4/3] cursor-pointer flex items-center justify-center">
+                <img id="cutThumb1" class="w-full h-full object-contain" alt="2번 컷 누끼" />
+                <span class="absolute bottom-0.5 left-1 text-[9px] font-bold bg-black/60 px-1 rounded text-white">2. 반하트</span>
+              </div>
+              <div data-cut="2" class="cut-thumb relative rounded-xl overflow-hidden bg-slate-700/60 border border-slate-600 aspect-[4/3] cursor-pointer flex items-center justify-center">
+                <img id="cutThumb2" class="w-full h-full object-contain" alt="3번 컷 누끼" />
+                <span class="absolute bottom-0.5 left-1 text-[9px] font-bold bg-black/60 px-1 rounded text-white">3. 팔뻗기</span>
+              </div>
+              <div data-cut="3" class="cut-thumb relative rounded-xl overflow-hidden bg-slate-700/60 border border-slate-600 aspect-[4/3] cursor-pointer flex items-center justify-center">
+                <img id="cutThumb3" class="w-full h-full object-contain" alt="4번 컷 누끼" />
+                <span class="absolute bottom-0.5 left-1 text-[9px] font-bold bg-black/60 px-1 rounded text-white">4. 귀/머리</span>
+              </div>
+            </div>
+
+            <!-- White Background Transparency Threshold Slider -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-800/80 px-3 py-2 rounded-xl">
+              <div class="flex items-center justify-between sm:w-44 shrink-0 text-[11px]">
+                <span class="text-slate-300 font-medium">누끼 감도 (흰 배경 제거)</span>
+                <span id="chromaThresholdVal" class="font-bold text-ahgase">220</span>
+              </div>
+              <input
+                id="chromaThresholdSlider"
+                type="range"
+                min="160"
+                max="252"
+                value="220"
+                class="studio-slider flex-1"
+              />
+            </div>
+          </div>
+
+          <!-- Auto-Load Fallback Notice (shown if ./jinyoung-frame.jpg is missing) -->
+          <div id="autoLoadFallbackBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="text-xs leading-relaxed">
+              <p class="font-bold">기본 프레임 이미지(./jinyoung-frame.jpg)를 자동으로 찾지 못했어요.</p>
+              <p class="text-[11px] text-amber-800/80 mt-0.5">아래 버튼을 눌러 박진영 포토이즘 프레임 이미지를 직접 선택해 주세요.</p>
+            </div>
+            <button
+              id="fallbackSelectFrameBtn"
+              type="button"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition shadow-sm"
+            >
+              프레임 이미지 직접 선택
+            </button>
+          </div>
+
+          <!-- 4 Built-in Pose Guide Silhouettes -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4" id="posePresetGroup">
+            <button data-pose="heart" type="button" class="pose-btn py-2 px-2 rounded-xl border border-ahgase bg-ahgaseSoft text-ahgaseDark text-xs font-bold transition">
+              🫶 하트 포즈
+            </button>
+            <button data-pose="vsign" type="button" class="pose-btn py-2 px-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-xs font-medium hover:bg-ahgaseSoft/60 transition">
+              ✌️ 브이 포즈
+            </button>
+            <button data-pose="shoulder" type="button" class="pose-btn py-2 px-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-xs font-medium hover:bg-ahgaseSoft/60 transition">
+              🤍 기대기 포즈
+            </button>
+            <button data-pose="cheek" type="button" class="pose-btn py-2 px-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-xs font-medium hover:bg-ahgaseSoft/60 transition">
+              💚 볼하트 포즈
+            </button>
+            <button data-pose="none" type="button" class="pose-btn py-2 px-2 rounded-xl border border-slate-200 bg-cream text-slate-500 text-xs font-medium hover:bg-slate-100 transition col-span-2 sm:col-span-1">
+              끄기
+            </button>
+          </div>
+
+          <!-- Real-time Overlay Sliders -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3 bg-cream/70 p-3.5 rounded-2xl border border-slate-100">
+            <div>
+              <div class="flex justify-between text-[11px] font-medium text-slate-600 mb-1">
+                <span>크기 (Size)</span>
+                <span id="ovSizeVal" class="font-bold text-jinyoungNavy">90%</span>
+              </div>
+              <input id="ovSizeSlider" type="range" min="30" max="160" value="90" class="studio-slider w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-medium text-slate-600 mb-1">
+                <span>투명도 (Opacity)</span>
+                <span id="ovOpacityVal" class="font-bold text-jinyoungNavy">85%</span>
+              </div>
+              <input id="ovOpacitySlider" type="range" min="15" max="100" value="85" class="studio-slider w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-medium text-slate-600 mb-1">
+                <span>좌우 위치 (X)</span>
+                <span id="ovXVal" class="font-bold text-jinyoungNavy">+22%</span>
+              </div>
+              <input id="ovXSlider" type="range" min="-50" max="50" value="22" class="studio-slider w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-medium text-slate-600 mb-1">
+                <span>상하 위치 (Y)</span>
+                <span id="ovYVal" class="font-bold text-jinyoungNavy">+6%</span>
+              </div>
+              <input id="ovYSlider" type="range" min="-40" max="40" value="6" class="studio-slider w-full" />
+            </div>
+          </div>
+
+          <!-- Overlay Quick Action Buttons -->
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              id="ovFlipBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-cream hover:bg-ahgaseSoft border border-slate-200 text-xs font-medium text-jinyoungNavy transition"
+            >
+              ↔️ 오버레이 좌우반전
+            </button>
+            <button
+              id="ovLayerBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-cream hover:bg-ahgaseSoft border border-slate-200 text-xs font-medium text-jinyoungNavy transition"
+            >
+              🗂️ 레이어: <span id="ovLayerText" class="font-bold">앞으로</span>
+            </button>
+            <button
+              id="ovResetPosBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-cream hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-500 transition ml-auto"
+            >
+              위치 초기화
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Real-Time 4-Cut Strip Preview & Frame Styling -->
+      <section class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- Strip Preview Card -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-ahgase/20 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <h2 class="text-sm sm:text-base font-bold text-jinyoungNavy">실시간 결과물 미리보기</h2>
+
+            <!-- Layout Switcher: 1x4 or 2x2 -->
+            <div class="inline-flex p-1 rounded-xl bg-cream border border-slate-200 text-[11px] font-bold">
+              <button id="layout1x4Btn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-jinyoungNavy shadow-sm transition">
+                1×4 세로
+              </button>
+              <button id="layout2x2Btn" type="button" class="px-2.5 py-1 rounded-lg text-slate-500 hover:text-jinyoungNavy transition">
+                2×2 정사각
+              </button>
+            </div>
+          </div>
+
+          <!-- Actual Strip Preview -->
+          <div
+            id="stripStage"
+            class="w-full max-w-[310px] rounded-2xl p-3.5 sm:p-4 shadow-strip transition-all duration-300 select-none"
+            style="background: linear-gradient(180deg, #071324 0%, #0D2038 50%, #050C17 100%); color: #FFFFFF;"
+          >
+            <!-- Strip Header -->
+            <div class="flex items-center justify-between mb-2.5 px-0.5 opacity-90">
+              <span id="stripHeaderPreview" class="text-[11px] sm:text-xs font-black tracking-[0.22em] uppercase">
+                PHOTOISM
+              </span>
+              <span id="stripStickerTop" class="text-xs">💚 🐥</span>
+            </div>
+
+            <!-- 4 Slots Grid -->
+            <div id="stripGrid" class="grid grid-cols-1 gap-2">
+              <div data-slot="0" class="strip-slot slot-aspect relative rounded-xl overflow-hidden bg-black/10 border border-white/30 cursor-pointer ring-2 ring-white transition flex items-center justify-center">
+                <img id="slotImg0" class="w-full h-full object-cover hidden filter-none" alt="1번 컷" />
+                <div id="slotEmpty0" class="text-[11px] font-bold opacity-70 flex flex-col items-center">
+                  <span>1</span>
+                </div>
+              </div>
+              <div data-slot="1" class="strip-slot slot-aspect relative rounded-xl overflow-hidden bg-black/10 border border-white/30 cursor-pointer transition flex items-center justify-center">
+                <img id="slotImg1" class="w-full h-full object-cover hidden filter-none" alt="2번 컷" />
+                <div id="slotEmpty1" class="text-[11px] font-bold opacity-70 flex flex-col items-center">
+                  <span>2</span>
+                </div>
+              </div>
+              <div data-slot="2" class="strip-slot slot-aspect relative rounded-xl overflow-hidden bg-black/10 border border-white/30 cursor-pointer transition flex items-center justify-center">
+                <img id="slotImg2" class="w-full h-full object-cover hidden filter-none" alt="3번 컷" />
+                <div id="slotEmpty2" class="text-[11px] font-bold opacity-70 flex flex-col items-center">
+                  <span>3</span>
+                </div>
+              </div>
+              <div data-slot="3" class="strip-slot slot-aspect relative rounded-xl overflow-hidden bg-black/10 border border-white/30 cursor-pointer transition flex items-center justify-center">
+                <img id="slotImg3" class="w-full h-full object-cover hidden filter-none" alt="4번 컷" />
+                <div id="slotEmpty3" class="text-[11px] font-bold opacity-70 flex flex-col items-center">
+                  <span>4</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Strip Footer -->
+            <div class="mt-3 pt-0.5 text-center">
+              <p id="stripFooterPreview" class="font-serif font-bold text-base sm:text-lg leading-tight">
+                박진영 / Park Jinyoung
+              </p>
+              <p id="stripDatePreview" class="text-[10px] sm:text-[11px] tracking-[0.16em] opacity-80 mt-0.5 font-medium">
+                💚 2026.12.30
+              </p>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 mt-3 text-center">
+            칸을 눌러 촬영할 순서를 선택하거나 사진을 교체할 수 있어요.
+          </p>
+
+          <!-- Download Button -->
+          <button
+            id="downloadBtn"
+            type="button"
+            class="mt-4 w-full py-3.5 rounded-2xl bg-ahgase hover:bg-ahgaseDark text-jinyoungNavy hover:text-white font-black text-sm sm:text-base shadow-soft transition flex items-center justify-center gap-2 active:scale-[0.99]"
+          >
+            <span>💾</span>
+            <span>고화질 이미지 저장 (PNG)</span>
+          </button>
+        </div>
+
+        <!-- Frame Theme, Filter & Stickers Card -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-ahgase/20 flex flex-col gap-4">
+
+          <!-- Frame Colors -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">프레임 컬러 테마</h3>
+            <div id="framePalette" class="grid grid-cols-5 gap-2"></div>
+          </div>
+
+          <!-- Header / Footer Text -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="headerTextInput" class="block text-[11px] font-medium text-slate-500 mb-1">상단 문구</label>
+              <input
+                id="headerTextInput"
+                type="text"
+                maxlength="24"
+                value="PHOTOISM"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-slate-200 text-xs font-bold text-jinyoungNavy focus:outline-none focus:ring-2 focus:ring-ahgase"
+              />
+            </div>
+            <div>
+              <label for="footerTextInput" class="block text-[11px] font-medium text-slate-500 mb-1">하단 문구</label>
+              <input
+                id="footerTextInput"
+                type="text"
+                maxlength="28"
+                value="박진영 / Park Jinyoung"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-slate-200 text-xs font-bold text-jinyoungNavy focus:outline-none focus:ring-2 focus:ring-ahgase"
+              />
+            </div>
+          </div>
+
+          <!-- Sticker Toggles -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">프레임 스티커 선택</h3>
+            <div id="stickerToggleGroup" class="flex flex-wrap gap-2">
+              <button data-sticker="💚" type="button" class="sticker-toggle px-3 py-1.5 rounded-xl border border-ahgase bg-ahgaseSoft text-sm transition">💚</button>
+              <button data-sticker="🐥" type="button" class="sticker-toggle px-3 py-1.5 rounded-xl border border-ahgase bg-ahgaseSoft text-sm transition">🐥</button>
+              <button data-sticker="✨" type="button" class="sticker-toggle px-3 py-1.5 rounded-xl border border-slate-200 bg-cream text-sm transition">✨</button>
+              <button data-sticker="❤️" type="button" class="sticker-toggle px-3 py-1.5 rounded-xl border border-slate-200 bg-cream text-sm transition">❤️</button>
+              <button data-sticker="🎀" type="button" class="sticker-toggle px-3 py-1.5 rounded-xl border border-slate-200 bg-cream text-sm transition">🎀</button>
+            </div>
+          </div>
+
+          <!-- Photo Filter -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">사진 필터</h3>
+            <div id="filterGroup" class="grid grid-cols-5 gap-1.5">
+              <button data-filter="none" type="button" class="filter-btn py-2 rounded-xl border border-ahgase bg-ahgaseSoft text-ahgaseDark text-[11px] font-bold transition">원본</button>
+              <button data-filter="soft" type="button" class="filter-btn py-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-[11px] font-medium transition">뽀샤시</button>
+              <button data-filter="bw" type="button" class="filter-btn py-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-[11px] font-medium transition">흑백</button>
+              <button data-filter="warm" type="button" class="filter-btn py-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-[11px] font-medium transition">필름</button>
+              <button data-filter="cool" type="button" class="filter-btn py-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-[11px] font-medium transition">쿨톤</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Hidden File Inputs -->
+  <input id="photoismFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="overlayFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="slotFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Offscreen Export Canvas -->
+  <canvas id="exportCanvas" class="hidden"></canvas>
+
+  <!-- Toast Notification -->
+  <div
+    id="toastBox"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-300"
+  >
+    <div id="toastMsg" class="bg-jinyoungNavy text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+      알림
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       DATA & PRESETS
+    ========================================= */
+    const FRAMES = [
+      {
+        id: 'photoism',
+        name: '포토이즘',
+        bg: '#09192E',
+        gradient: 'linear-gradient(180deg, #06101F 0%, #0F2542 52%, #050C16 100%)',
+        text: '#FFFFFF',
+        border: '#1E3A5F'
+      },
+      { id: 'mint',  name: '민트',  bg: '#2EE59D', gradient: '', text: '#1E2A4A', border: '#16A870' },
+      { id: 'navy',  name: '네이비', bg: '#1E2A4A', gradient: '', text: '#FFFFFF', border: '#121A2F' },
+      { id: 'pink',  name: '핑크',  bg: '#FADADD', gradient: '', text: '#6A3042', border: '#F0BBC2' },
+      { id: 'black', name: '블랙',  bg: '#1A1A1A', gradient: '', text: '#FFFFFF', border: '#000000' },
+    ];
+
+    const FILTER_CSS = {
+      none: 'none',
+      soft: 'brightness(1.12) contrast(0.92) saturate(1.08)',
+      bw: 'grayscale(100%) contrast(1.1)',
+      warm: 'sepia(22%) saturate(1.18) brightness(1.04) contrast(0.98)',
+      cool: 'saturate(1.05) contrast(1.04) hue-rotate(-8deg) brightness(1.04)',
+    };
+
+    // Stylish built-in SVG pose-guide silhouettes (can be replaced by custom PNG upload)
+    function getPoseSvgMarkup(poseId) {
+      if (poseId === 'none') return '';
+      const common = 'fill="rgba(46,229,157,0.28)" stroke="rgba(255,255,255,0.9)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+      if (poseId === 'heart') {
+        return `<svg viewBox="0 0 320 340" class="w-full h-full drop-shadow-md">
+          <circle cx="160" cy="108" r="52" ${common} />
+          <path d="M72 320 C76 232, 108 182, 160 182 C212 182, 244 232, 248 320" ${common} />
+          <path d="M126 248 C110 226, 134 204, 160 228 C186 204, 210 226, 194 248 C180 266, 160 280, 160 280 C160 280, 140 266, 126 248 Z" fill="rgba(255,255,255,0.85)" />
+          <text x="160" y="308" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">하트 포즈 가이드</text>
+        </svg>`;
+      }
+      if (poseId === 'vsign') {
+        return `<svg viewBox="0 0 320 340" class="w-full h-full drop-shadow-md">
+          <circle cx="160" cy="108" r="52" ${common} />
+          <path d="M72 320 C76 232, 108 182, 160 182 C212 182, 244 232, 248 320" ${common} />
+          <path d="M214 176 L226 122 M214 176 L248 134" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+          <text x="160" y="308" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">브이 포즈 가이드</text>
+        </svg>`;
+      }
+      if (poseId === 'shoulder') {
+        return `<svg viewBox="0 0 320 340" class="w-full h-full drop-shadow-md">
+          <g transform="rotate(-10 160 220)">
+            <circle cx="152" cy="112" r="52" ${common} />
+            <path d="M64 325 C70 232, 104 185, 152 185 C200 185, 232 232, 238 325" ${common} />
+          </g>
+          <text x="160" y="308" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">기대기 포즈 가이드</text>
+        </svg>`;
+      }
+      if (poseId === 'cheek') {
+        return `<svg viewBox="0 0 320 340" class="w-full h-full drop-shadow-md">
+          <circle cx="160" cy="108" r="52" ${common} />
+          <path d="M72 320 C76 232, 108 182, 160 182 C212 182, 244 232, 248 320" ${common} />
+          <path d="M106 130 C92 118, 96 98, 112 106 C118 110, 120 120, 114 128" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" />
+          <text x="160" y="308" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">볼하트 포즈 가이드</text>
+        </svg>`;
+      }
+      return '';
+    }
+
+    /* =========================================
+       STATE
+    ========================================= */
+    const state = {
+      photos: [null, null, null, null],
+      activeSlot: 0,
+      layout: '1x4', // '1x4' | '2x2'
+      frame: FRAMES[0],
+      filter: 'none',
+      headerText: 'PHOTOISM',
+      footerText: '박진영 / Park Jinyoung',
+      dateText: `💚 ${formatToday()}`,
+      stickers: ['💚', '🐥'],
+
+      // Camera
+      stream: null,
+      facingMode: 'user',
+      mirror: true,
+      useTimer: true,
+      isCountingDown: false,
+
+      // Photoism 4-cut extracted & chroma-keyed overlays
+      photoismRawImg: null,
+      chromaThreshold: 220,
+      photoismCuts: [null, null, null, null],
+
+      // Overlay (Jinyoung cutout / pose guide)
+      overlay: {
+        customSrc: null, // uploaded single image dataURL
+        pose: 'heart',   // 'heart' | 'vsign' | 'shoulder' | 'cheek' | 'none'
+        scale: 95,       // %
+        x: -18,          // % offset from center (Jinyoung stands on left in Photoism strip)
+        y: 4,            // % offset from center
+        opacity: 100,    // %
+        flip: false,
+        inFront: true,   // true = over user, false = behind visual tint
+      }
+    };
+
+    /* =========================================
+       DOM REFERENCES
+    ========================================= */
+    const liveVideo = document.getElementById('liveVideo');
+    const liveDot = document.getElementById('liveDot');
+    const camStatusText = document.getElementById('camStatusText');
+    const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+    const placeholderTitle = document.getElementById('placeholderTitle');
+    const placeholderSub = document.getElementById('placeholderSub');
+    const toggleCameraText = document.getElementById('toggleCameraText');
+
+    const liveOverlayContainer = document.getElementById('liveOverlayContainer');
+    const liveOverlayImg = document.getElementById('liveOverlayImg');
+    const liveOverlaySvg = document.getElementById('liveOverlaySvg');
+
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const countdownNumber = document.getElementById('countdownNumber');
+    const flashOverlay = document.getElementById('flashOverlay');
+
+    const activeSlotBadge = document.getElementById('activeSlotBadge');
+    const shutterBtnLabel = document.getElementById('shutterBtnLabel');
+
+    const stripStage = document.getElementById('stripStage');
+    const stripGrid = document.getElementById('stripGrid');
+    const stripHeaderPreview = document.getElementById('stripHeaderPreview');
+    const stripFooterPreview = document.getElementById('stripFooterPreview');
+    const stripDatePreview = document.getElementById('stripDatePreview');
+    const stripStickerTop = document.getElementById('stripStickerTop');
+
+    const framePalette = document.getElementById('framePalette');
+    const photoismFileInput = document.getElementById('photoismFileInput');
+    const overlayFileInput = document.getElementById('overlayFileInput');
+    const slotFileInput = document.getElementById('slotFileInput');
+    const photoismExtractorPanel = document.getElementById('photoismExtractorPanel');
+    const autoLoadFallbackBanner = document.getElementById('autoLoadFallbackBanner');
+    const toastMsg = document.getElementById('toastMsg');
+    let toastTimer = null;
+
+    /* =========================================
+       PHOTOISM 4-CUT AUTO-SPLIT & WHITE BG REMOVAL
+    ========================================= */
+    function removeWhiteBackground(imgCanvas, threshold) {
+      const w = imgCanvas.width;
+      const h = imgCanvas.height;
+      const ctx = imgCanvas.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const softRange = 28;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const brightness = (r + g + b) / 3;
+        const maxDiff = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
+
+        // Remove near-white / low-saturation studio background pixels smoothly
+        if (brightness >= threshold && maxDiff < 26) {
+          data[i + 3] = 0;
+        } else if (brightness >= threshold - softRange && maxDiff < 22) {
+          const factor = (threshold - brightness) / softRange;
+          data[i + 3] = Math.round(data[i + 3] * Math.max(0, Math.min(1, factor)));
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function extractPhotoismCutsFromPoster(img, threshold) {
+      // Normalized crop region for the centered 1x4 vertical strip inside the Photoism poster
+      const stripX = Math.round(img.width * 0.39);
+      const stripW = Math.round(img.width * 0.22);
+      const stripY = Math.round(img.height * 0.236);
+      const stripH = Math.round(img.height * 0.548);
+      const cutH = Math.floor(stripH / 4);
+
+      const cuts = [];
+      for (let i = 0; i < 4; i++) {
+        const c = document.createElement('canvas');
+        // Trim slight top/bottom divider line padding for clean cutout
+        const sy = stripY + i * cutH + Math.round(cutH * 0.02);
+        const sh = Math.round(cutH * 0.96);
+        c.width = stripW;
+        c.height = sh;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, stripX, sy, stripW, sh, 0, 0, stripW, sh);
+        removeWhiteBackground(c, threshold);
+        const dataUrl = c.toDataURL('image/png');
+        cuts.push(dataUrl);
+        document.getElementById(`cutThumb${i}`).src = dataUrl;
+      }
+
+      state.photoismCuts = cuts;
+      photoismExtractorPanel.classList.remove('hidden');
+      autoLoadFallbackBanner.classList.add('hidden');
+      renderLiveOverlay();
+    }
+
+    function getActiveOverlaySrc() {
+      // Priority: Photoism auto-extracted cut for current activeSlot > single custom upload
+      if (state.photoismCuts[state.activeSlot]) {
+        return state.photoismCuts[state.activeSlot];
+      }
+      return state.overlay.customSrc;
+    }
+
+    function updateCutThumbHighlight() {
+      document.querySelectorAll('.cut-thumb').forEach((el) => {
+        const idx = Number(el.dataset.cut);
+        if (idx === state.activeSlot) {
+          el.classList.add('border-2', 'border-ahgase');
+          el.classList.remove('border', 'border-slate-600');
+        } else {
+          el.classList.remove('border-2', 'border-ahgase');
+          el.classList.add('border', 'border-slate-600');
+        }
+      });
+    }
+
+    /* =========================================
+       LIVE OVERLAY RENDERING
+    ========================================= */
+    function renderLiveOverlay() {
+      const ov = state.overlay;
+      const activeSrc = getActiveOverlaySrc();
+      const transformStr = `translate(${ov.x}%, ${ov.y}%) scale(${ov.scale / 100}) ${ov.flip ? 'scaleX(-1)' : ''}`;
+      const opacityVal = ov.opacity / 100;
+
+      // Layer order (visual cue)
+      liveOverlayContainer.style.zIndex = ov.inFront ? '20' : '5';
+      document.getElementById('ovLayerText').textContent = ov.inFront ? '앞으로' : '뒤로';
+
+      if (activeSrc) {
+        liveOverlayImg.src = activeSrc;
+        liveOverlayImg.classList.remove('hidden');
+        liveOverlayImg.style.height = '100%';
+        liveOverlayImg.style.width = 'auto';
+        liveOverlayImg.style.opacity = opacityVal;
+        liveOverlayImg.style.transform = transformStr;
+        liveOverlaySvg.classList.add('hidden');
+      } else {
+        liveOverlayImg.classList.add('hidden');
+        liveOverlaySvg.classList.remove('hidden');
+        liveOverlaySvg.innerHTML = getPoseSvgMarkup(ov.pose);
+        liveOverlaySvg.style.opacity = opacityVal;
+        liveOverlaySvg.style.transform = transformStr;
+      }
+
+      // Sync slider value labels
+      document.getElementById('ovSizeVal').textContent = `${ov.scale}%`;
+      document.getElementById('ovOpacityVal').textContent = `${ov.opacity}%`;
+      document.getElementById('ovXVal').textContent = `${ov.x >= 0 ? '+' : ''}${ov.x}%`;
+      document.getElementById('ovYVal').textContent = `${ov.y >= 0 ? '+' : ''}${ov.y}%`;
+      updateCutThumbHighlight();
+    }
+
+    /* =========================================
+       CAPTURE & COMPOSITE (VIDEO/IMG + OVERLAY)
+    ========================================= */
+    async function drawOverlayOntoCanvas(ctx, W, H) {
+      const ov = state.overlay;
+      const activeSrc = getActiveOverlaySrc();
+      if (!activeSrc && ov.pose === 'none') return;
+
+      ctx.save();
+      ctx.globalAlpha = ov.opacity / 100;
+      ctx.translate(W / 2 + (ov.x / 100) * W, H / 2 + (ov.y / 100) * H);
+      ctx.scale((ov.scale / 100) * (ov.flip ? -1 : 1), ov.scale / 100);
+
+      if (activeSrc) {
+        const ovImg = await loadImage(activeSrc);
+        const targetH = H;
+        const targetW = (ovImg.width / ovImg.height) * targetH;
+        ctx.drawImage(ovImg, -targetW / 2, -targetH / 2, targetW, targetH);
+      } else {
+        // Render SVG pose silhouette onto canvas
+        const svgMarkup = getPoseSvgMarkup(ov.pose);
+        if (svgMarkup) {
+          const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          try {
+            const svgImg = await loadImage(url);
+            const targetH = H;
+            const targetW = targetH * (320 / 340);
+            ctx.drawImage(svgImg, -targetW / 2, -targetH / 2, targetW, targetH);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    async function captureCurrentFrame() {
+      if (!state.stream) {
+        showToast('먼저 카메라를 켜거나 사진을 불러와주세요!');
+        return;
+      }
+      if (state.isCountingDown) return;
+
+      if (state.useTimer) {
+        state.isCountingDown = true;
+        countdownOverlay.classList.remove('hidden');
+        for (let c = 3; c >= 1; c--) {
+          countdownNumber.textContent = String(c);
+          countdownNumber.classList.remove('countdown-pop');
+          void countdownNumber.offsetWidth;
+          countdownNumber.classList.add('countdown-pop');
+          await sleep(850);
+        }
+        countdownOverlay.classList.add('hidden');
+        state.isCountingDown = false;
+      }
+
+      // Flash + Shutter sound
+      flashOverlay.classList.remove('flash-active');
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add('flash-active');
+      playShutterSound();
+
+      // Composite camera + overlay onto 4:3 offscreen canvas
+      const W = 1280;
+      const H = 960;
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+
+      // Draw video cover-fitted
+      const vw = liveVideo.videoWidth || W;
+      const vh = liveVideo.videoHeight || H;
+      const vRatio = vw / vh;
+      const cRatio = W / H;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (vRatio > cRatio) {
+        sw = vh * cRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / cRatio;
+        sy = (vh - sh) / 2;
+      }
+
+      ctx.save();
+      if (state.mirror) {
+        ctx.translate(W, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(liveVideo, sx, sy, sw, sh, 0, 0, W, H);
+      ctx.restore();
+
+      // Composite live Jinyoung overlay on top
+      await drawOverlayOntoCanvas(ctx, W, H);
+
+      const dataUrl = c.toDataURL('image/png');
+      state.photos[state.activeSlot] = dataUrl;
+      showToast(`${state.activeSlot + 1}번 컷 촬영 완료! 💚`);
+
+      // Auto-advance to next empty slot
+      const nextSlot = (state.activeSlot + 1) % 4;
+      state.activeSlot = nextSlot;
+      renderStripSlots();
+    }
+
+    /* =========================================
+       STRIP PREVIEW & STYLING
+    ========================================= */
+    function renderFramePalette() {
+      framePalette.innerHTML = '';
+      FRAMES.forEach((f) => {
+        const active = f.id === state.frame.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex flex-col items-center gap-1 p-1.5 rounded-xl border transition ${
+          active ? 'border-ahgase bg-ahgaseSoft ring-2 ring-ahgase/30' : 'border-slate-200 bg-cream hover:bg-slate-100'
+        }`;
+        const swatchBg = f.gradient || f.bg;
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-full border shadow-inner" style="background:${swatchBg}; border-color:${f.border};"></span>
+          <span class="text-[10px] font-bold text-jinyoungNavy">${f.name}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.frame = f;
+          applyStripStyle();
+          renderFramePalette();
+        });
+        framePalette.appendChild(btn);
+      });
+    }
+
+    function applyStripStyle() {
+      stripStage.style.background = state.frame.gradient || state.frame.bg;
+      stripStage.style.color = state.frame.text;
+      stripHeaderPreview.textContent = state.headerText.trim() || 'PHOTOISM';
+      stripFooterPreview.textContent = state.footerText.trim() || '박진영 / Park Jinyoung';
+      stripDatePreview.textContent = state.dateText;
+      stripStickerTop.textContent = state.stickers.join(' ');
+
+      if (state.layout === '1x4') {
+        stripGrid.className = 'grid grid-cols-1 gap-2';
+        stripStage.classList.remove('max-w-[380px]');
+        stripStage.classList.add('max-w-[310px]');
+      } else {
+        stripGrid.className = 'grid grid-cols-2 gap-2';
+        stripStage.classList.remove('max-w-[310px]');
+        stripStage.classList.add('max-w-[380px]');
+      }
+    }
+
+    function renderStripSlots() {
+      activeSlotBadge.textContent = `${state.activeSlot + 1}번 컷 촬영 준비`;
+      shutterBtnLabel.textContent = `촬영하기 (${state.activeSlot + 1}번 컷)`;
+
+      for (let i = 0; i < 4; i++) {
+        const img = document.getElementById(`slotImg${i}`);
+        const empty = document.getElementById(`slotEmpty${i}`);
+        const box = img.parentElement;
+
+        if (i === state.activeSlot) {
+          box.classList.add('ring-2', 'ring-white', 'scale-[1.01]');
+        } else {
+          box.classList.remove('ring-2', 'ring-white', 'scale-[1.01]');
+        }
+
+        if (state.photos[i]) {
+          img.src = state.photos[i];
+          img.classList.remove('hidden');
+          empty.classList.add('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          empty.classList.remove('hidden');
+        }
+
+        img.className = `w-full h-full object-cover ${state.photos[i] ? '' : 'hidden'} filter-${state.filter}`;
+      }
+      // Auto-switch live overlay to match the active cut!
+      renderLiveOverlay();
+    }
+
+    /* =========================================
+       HIGH-RES PNG EXPORT
+    ========================================= */
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function exportHighResPng() {
+      if (state.photos.filter(Boolean).length === 0) {
+        showToast('먼저 사진을 1장 이상 촬영하거나 올려주세요!');
+        return;
+      }
+
+      const btn = document.getElementById('downloadBtn');
+      const prev = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>고화질 PNG 생성 중...</span>';
+
+      try {
+        const canvas = document.getElementById('exportCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let W, H, cols, rows, slotW, slotH, padX, padTop, gap, footerH;
+        if (state.layout === '1x4') {
+          W = 1200;
+          padX = 72;
+          padTop = 104;
+          gap = 34;
+          cols = 1;
+          rows = 4;
+          slotW = W - padX * 2;
+          slotH = Math.round(slotW * 0.75);
+          footerH = 260;
+          H = padTop + rows * slotH + (rows - 1) * gap + footerH;
+        } else {
+          W = 1600;
+          padX = 76;
+          padTop = 112;
+          gap = 34;
+          cols = 2;
+          rows = 2;
+          slotW = Math.round((W - padX * 2 - gap) / 2);
+          slotH = Math.round(slotW * 0.75);
+          footerH = 240;
+          H = padTop + rows * slotH + (rows - 1) * gap + footerH;
+        }
+
+        canvas.width = W;
+        canvas.height = H;
+
+        // Background (support Photoism dark navy gradient)
+        if (state.frame.id === 'photoism') {
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, '#06101F');
+          grad.addColorStop(0.52, '#0F2542');
+          grad.addColorStop(1, '#050C16');
+          ctx.fillStyle = grad;
+        } else {
+          ctx.fillStyle = state.frame.bg;
+        }
+        ctx.fillRect(0, 0, W, H);
+
+        // Header text & stickers
+        ctx.fillStyle = state.frame.text;
+        ctx.globalAlpha = 0.9;
+        ctx.font = '900 34px "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.headerText.trim() || 'PHOTOISM', padX, 66);
+        ctx.textAlign = 'right';
+        ctx.font = '32px sans-serif';
+        ctx.fillText(state.stickers.join(' '), W - padX, 66);
+        ctx.globalAlpha = 1;
+
+        // Draw 4 slots
+        for (let i = 0; i < 4; i++) {
+          const r = Math.floor(i / cols);
+          const cIdx = i % cols;
+          const x = padX + cIdx * (slotW + gap);
+          const y = padTop + r * (slotH + gap);
+
+          ctx.save();
+          drawRoundedRect(ctx, x, y, slotW, slotH, 26);
+          ctx.clip();
+
+          if (state.photos[i]) {
+            const img = await loadImage(state.photos[i]);
+            ctx.filter = FILTER_CSS[state.filter] || 'none';
+            const iRatio = img.width / img.height;
+            const bRatio = slotW / slotH;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (iRatio > bRatio) {
+              sw = img.height * bRatio;
+              sx = (img.width - sw) / 2;
+            } else {
+              sh = img.width / bRatio;
+              sy = (img.height - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, x, y, slotW, slotH);
+            ctx.filter = 'none';
+          } else {
+            ctx.fillStyle = 'rgba(0,0,0,0.08)';
+            ctx.fillRect(x, y, slotW, slotH);
+          }
+          ctx.restore();
+        }
+
+        // Footer
+        const footY = padTop + rows * slotH + (rows - 1) * gap + 115;
+        ctx.fillStyle = state.frame.text;
+        ctx.textAlign = 'center';
+        ctx.font = '700 58px "Gowun Batang", serif';
+        ctx.fillText(state.footerText.trim() || '박진영 / Park Jinyoung', W / 2, footY);
+
+        ctx.globalAlpha = 0.78;
+        ctx.font = '500 30px "Noto Sans KR", sans-serif';
+        ctx.fillText(state.dateText, W / 2, footY + 56);
+        ctx.globalAlpha = 1;
+
+        const link = document.createElement('a');
+        link.download = `with-jinyoung-4cut-${formatToday().replace(/\./g, '')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast('고화질 PNG 저장 완료! 여친분께 보내주세요 💚');
+      } catch (err) {
+        showToast('이미지 저장 중 오류가 발생했어요.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prev;
+      }
+    }
+
+    /* =========================================
+       EVENT LISTENERS
+    ========================================= */
+    document.getElementById('startCamHeroBtn').addEventListener('click', startCamera);
+    document.getElementById('toggleCameraBtn').addEventListener('click', () => {
+      if (state.stream) stopCamera();
+      else startCamera();
+    });
+    document.getElementById('switchFacingBtn').addEventListener('click', () => {
+      state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+      if (state.stream) startCamera();
+      else showToast(state.facingMode === 'user' ? '전면 카메라로 설정됨' : '후면 카메라로 설정됨');
+    });
+    document.getElementById('mirrorToggleBtn').addEventListener('click', (e) => {
+      state.mirror = !state.mirror;
+      document.getElementById('mirrorText').textContent = state.mirror ? '좌우반전 ON' : '좌우반전 OFF';
+      e.currentTarget.className = state.mirror
+        ? 'py-2.5 px-3 rounded-xl bg-ahgaseSoft border border-ahgase/50 text-xs sm:text-sm font-bold text-ahgaseDark transition flex items-center justify-center gap-1.5'
+        : 'py-2.5 px-3 rounded-xl bg-cream border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 transition flex items-center justify-center gap-1.5';
+      applyVideoMirror();
+    });
+    // Photoism poster upload -> Auto split 4 cuts + white bg removal
+    document.getElementById('uploadPhotoismBtn').addEventListener('click', () => photoismFileInput.click());
+    photoismFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await readFileAsDataURL(file);
+        const img = await loadImage(dataUrl);
+        state.photoismRawImg = img;
+        extractPhotoismCutsFromPoster(img, state.chromaThreshold);
+        // Automatically position Jinyoung on the left so user stands on the right
+        state.overlay.x = -18;
+        state.overlay.y = 4;
+        state.overlay.scale = 95;
+        state.overlay.opacity = 100;
+        document.getElementById('ovXSlider').value = -18;
+        document.getElementById('ovYSlider').value = 4;
+        document.getElementById('ovSizeSlider').value = 95;
+        document.getElementById('ovOpacitySlider').value = 100;
+        renderLiveOverlay();
+        showToast('포토이즘 4컷 자동 분할 + 흰 배경 누끼 완료! ✨');
+      } catch (err) {
+        showToast('포토이즘 이미지를 불러오지 못했어요.');
+      } finally {
+        photoismFileInput.value = '';
+      }
+    });
+
+    // Chroma key threshold slider
+    document.getElementById('chromaThresholdSlider').addEventListener('input', (e) => {
+      state.chromaThreshold = Number(e.target.value);
+      document.getElementById('chromaThresholdVal').textContent = String(state.chromaThreshold);
+      if (state.photoismRawImg) {
+        extractPhotoismCutsFromPoster(state.photoismRawImg, state.chromaThreshold);
+      }
+    });
+
+    // Click extracted cut thumbnail to jump to that cut & preview its pose
+    document.querySelectorAll('.cut-thumb').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.activeSlot = Number(el.dataset.cut);
+        renderStripSlots();
+        showToast(`${state.activeSlot + 1}번 포즈 오버레이로 전환됐어요`);
+      });
+    });
+
+    // Clear Photoism extracted cuts
+    document.getElementById('clearPhotoismBtn').addEventListener('click', () => {
+      state.photoismRawImg = null;
+      state.photoismCuts = [null, null, null, null];
+      photoismExtractorPanel.classList.add('hidden');
+      renderLiveOverlay();
+      showToast('포토이즘 자동 분할 컷을 해제했어요');
+    });
+
+    // Overlay upload (single photo)
+    document.getElementById('uploadOverlayBtn').addEventListener('click', () => overlayFileInput.click());
+    overlayFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        state.photoismCuts = [null, null, null, null];
+        photoismExtractorPanel.classList.add('hidden');
+        state.overlay.customSrc = await readFileAsDataURL(file);
+        renderLiveOverlay();
+        showToast('단일 오버레이 사진이 적용됐어요! 슬라이더로 위치 맞춰보세요 💚');
+      } catch (err) {
+        showToast('오버레이 사진을 불러오지 못했어요.');
+      } finally {
+        overlayFileInput.value = '';
+      }
+    });
+
+    // Pose presets
+    document.querySelectorAll('.pose-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.photoismCuts = [null, null, null, null];
+        photoismExtractorPanel.classList.add('hidden');
+        state.overlay.customSrc = null;
+        state.overlay.pose = btn.dataset.pose;
+        document.querySelectorAll('.pose-btn').forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'pose-btn py-2 px-2 rounded-xl border border-ahgase bg-ahgaseSoft text-ahgaseDark text-xs font-bold transition'
+            : 'pose-btn py-2 px-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-xs font-medium hover:bg-ahgaseSoft/60 transition';
+        });
+        renderLiveOverlay();
+      });
+    });
+
+    // Overlay sliders
+    document.getElementById('ovSizeSlider').addEventListener('input', (e) => {
+      state.overlay.scale = Number(e.target.value);
+      renderLiveOverlay();
+    });
+    document.getElementById('ovOpacitySlider').addEventListener('input', (e) => {
+      state.overlay.opacity = Number(e.target.value);
+      renderLiveOverlay();
+    });
+    document.getElementById('ovXSlider').addEventListener('input', (e) => {
+      state.overlay.x = Number(e.target.value);
+      renderLiveOverlay();
+    });
+    document.getElementById('ovYSlider').addEventListener('input', (e) => {
+      state.overlay.y = Number(e.target.value);
+      renderLiveOverlay();
+    });
+    document.getElementById('ovFlipBtn').addEventListener('click', () => {
+      state.overlay.flip = !state.overlay.flip;
+      renderLiveOverlay();
+    });
+    document.getElementById('ovLayerBtn').addEventListener('click', () => {
+      state.overlay.inFront = !state.overlay.inFront;
+      renderLiveOverlay();
+    });
+    document.getElementById('ovResetPosBtn').addEventListener('click', () => {
+      state.overlay.scale = 90;
+      state.overlay.opacity = 85;
+      state.overlay.x = 22;
+      state.overlay.y = 6;
+      state.overlay.flip = false;
+      document.getElementById('ovSizeSlider').value = 90;
+      document.getElementById('ovOpacitySlider').value = 85;
+      document.getElementById('ovXSlider').value = 22;
+      document.getElementById('ovYSlider').value = 6;
+      renderLiveOverlay();
+    });
+
+    // Layout toggles
+    document.getElementById('layout1x4Btn').addEventListener('click', (e) => {
+      state.layout = '1x4';
+      e.currentTarget.className = 'px-2.5 py-1 rounded-lg bg-white text-jinyoungNavy shadow-sm transition';
+      document.getElementById('layout2x2Btn').className = 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-jinyoungNavy transition';
+      applyStripStyle();
+    });
+    document.getElementById('layout2x2Btn').addEventListener('click', (e) => {
+      state.layout = '2x2';
+      e.currentTarget.className = 'px-2.5 py-1 rounded-lg bg-white text-jinyoungNavy shadow-sm transition';
+      document.getElementById('layout1x4Btn').className = 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-jinyoungNavy transition';
+      applyStripStyle();
+    });
+
+    // Header/Footer inputs
+    document.getElementById('headerTextInput').addEventListener('input', (e) => {
+      state.headerText = e.target.value;
+      applyStripStyle();
+    });
+    document.getElementById('footerTextInput').addEventListener('input', (e) => {
+      state.footerText = e.target.value;
+      applyStripStyle();
+    });
+
+    // Stickers toggle
+    document.querySelectorAll('.sticker-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.sticker;
+        if (state.stickers.includes(s)) {
+          state.stickers = state.stickers.filter((item) => item !== s);
+          btn.className = 'sticker-toggle px-3 py-1.5 rounded-xl border border-slate-200 bg-cream text-sm transition';
+        } else {
+          state.stickers.push(s);
+          btn.className = 'sticker-toggle px-3 py-1.5 rounded-xl border border-ahgase bg-ahgaseSoft text-sm transition';
+        }
+        applyStripStyle();
+      });
+    });
+
+    // Filters
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'filter-btn py-2 rounded-xl border border-ahgase bg-ahgaseSoft text-ahgaseDark text-[11px] font-bold transition'
+            : 'filter-btn py-2 rounded-xl border border-slate-200 bg-cream text-slate-600 text-[11px] font-medium transition';
+        });
+        renderStripSlots();
+      });
+    });
+
+    // Reset all
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      state.photos = [null, null, null, null];
+      state.activeSlot = 0;
+      renderStripSlots();
+      showToast('4컷 사진을 모두 초기화했어요');
+    });
+
+    // Download
+    document.getElementById('downloadBtn').addEventListener('click', exportHighResPng);
+
+    // Fallback manual select button
+    document.getElementById('fallbackSelectFrameBtn').addEventListener('click', () => {
+      photoismFileInput.click();
+    });
+
+    // Auto-load ./jinyoung-frame.jpg on page open (DOMContentLoaded)
+    function tryAutoLoadDefaultPhotoismFrame() {
+      const defaultImg = new Image();
+      defaultImg.crossOrigin = 'anonymous';
+      defaultImg.onload = () => {
+        try {
+          state.photoismRawImg = defaultImg;
+          extractPhotoismCutsFromPoster(defaultImg, state.chromaThreshold);
+          state.overlay.x = -18;
+          state.overlay.y = 4;
+          state.overlay.scale = 95;
+          state.overlay.opacity = 100;
+          document.getElementById('ovXSlider').value = -18;
+          document.getElementById('ovYSlider').value = 4;
+          document.getElementById('ovSizeSlider').value = 95;
+          document.getElementById('ovOpacitySlider').value = 100;
+          renderLiveOverlay();
+          showToast('박진영 포토이즘 프레임 자동 로드 완료! 💚');
+        } catch (err) {
+          autoLoadFallbackBanner.classList.remove('hidden');
+        }
+      };
+      defaultImg.onerror = () => {
+        autoLoadFallbackBanner.classList.remove('hidden');
+      };
+      defaultImg.src = './jinyoung-frame.jpg';
+    }
+
+    // Boot
+    renderFramePalette();
+    applyStripStyle();
+    renderStripSlots();
+    renderLiveOverlay();
+    window.addEventListener('DOMContentLoaded', tryAutoLoadDefaultPhotoismFrame);
+  </script>
+</body>
+</html>
